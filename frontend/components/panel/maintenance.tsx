@@ -104,6 +104,21 @@ export function Maintenance({
     );
   }
 
+  // Where plugin.log lives, for attaching to an issue
+  function openLogs() {
+    backend
+      .GetLogPath()
+      .then((path) => {
+        const folder = path.replace(/\/[^/]*$/, "");
+        SteamClient.System.OpenLocalDirectoryInSystemExplorer(
+          /^[a-z]:/i.test(folder) ? folder.replace(/\//g, "\\") : folder,
+        );
+      })
+      .catch((reason: unknown) =>
+        setMessage({ text: `Couldn't open the logs: ${reason}`, error: true }),
+      );
+  }
+
   return (
     <Section heading="Maintenance">
       <Card>
@@ -119,7 +134,7 @@ export function Maintenance({
           <div className="epic-dim">
             Clear cache forgets the details, achievements and sizes read so far. Clean up takes
             everything this plugin added out of Steam, duplicates included; run it before
-            uninstalling.
+            uninstalling. Open logs finds plugin.log, to attach when reporting a problem.
           </div>
         )}
         <Actions>
@@ -131,9 +146,10 @@ export function Maintenance({
           <DialogButton disabled={state.active} onClick={confirmClearCache}>
             Clear cache
           </DialogButton>
-          {/* Last, and across the row beneath the harmless pair when there is one */}
+          <DialogButton onClick={openLogs}>Open logs</DialogButton>
+          {/* Last, and across a row of its own when the rest leave it alone on one */}
           <DialogButton
-            className={canRedownload ? "epic-wide" : undefined}
+            className={canRedownload ? undefined : "epic-wide"}
             disabled={state.active}
             onClick={confirmCleanUp}
           >

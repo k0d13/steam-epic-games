@@ -1,4 +1,5 @@
 import { type AppAchievement, type AppAchievements, callOriginal, replacePatch } from "millennium";
+import * as log from "../../services/log";
 import * as achievements from "../../state/game/achievements";
 import * as library from "../../state/library";
 
@@ -142,7 +143,7 @@ export function AchievementStore(method: string, appId: number) {
 export function register() {
   const cache = globalThis.appAchievementProgressCache;
   if (!cache) {
-    console.warn("Could not find the achievement progress cache, the completion sort stays empty");
+    log.warn("Could not find the achievement progress cache, the completion sort stays empty");
     return () => {};
   }
 

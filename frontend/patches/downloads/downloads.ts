@@ -1,3 +1,4 @@
+import * as log from "../../services/log";
 import * as appIds from "../../state/app-ids";
 import * as sizes from "../../state/game/sizes";
 import * as jobs from "../../state/jobs";
@@ -172,7 +173,7 @@ export function register() {
   const getter =
     store && Object.getOwnPropertyDescriptor(Object.getPrototypeOf(store), "AllTransfers")?.get;
   if (!store || !getter) {
-    console.warn("Steam's downloads store wasn't found, Epic downloads stay off its page");
+    log.warn("Steam's downloads store wasn't found, Epic downloads stay off its page");
     return () => {};
   }
 

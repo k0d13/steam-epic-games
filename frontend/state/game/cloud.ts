@@ -1,3 +1,4 @@
+import * as log from "../../services/log";
 import { createSignal } from "../primitives";
 
 // Each game's cloud saves as the backend last found them, and what's moving them now;
@@ -83,7 +84,7 @@ function hold(appName: string, work: () => Promise<CloudSaves>) {
 
   const promise = work()
     .catch((reason: unknown) => {
-      console.warn("Cloud save sync failed", { appName, reason });
+      log.warn("Cloud save sync failed", { appName, reason });
       const failed: CloudSaves = {
         app_name: appName,
         status: "failed",

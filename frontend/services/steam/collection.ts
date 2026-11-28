@@ -1,4 +1,5 @@
 import * as appIds from "../../state/app-ids";
+import * as log from "../log";
 
 export const COLLECTION_NAME = "Epic Games";
 
@@ -17,7 +18,7 @@ export async function addAll(games: EpicGame[]) {
   const existing = findCollection();
   if (!existing) {
     await collectionStore.NewUnsavedCollection(COLLECTION_NAME, undefined, apps).Save();
-    console.info("Created the Epic Games collection", { apps: apps.length });
+    log.info("Created the Epic Games collection", { apps: apps.length });
     return undefined;
   }
 
@@ -32,7 +33,7 @@ export async function addAll(games: EpicGame[]) {
 
   editable.AddApps(missing);
   await existing.Save();
-  console.info("Filled the Epic Games collection", { added: missing.length });
+  log.info("Filled the Epic Games collection", { added: missing.length });
   return undefined;
 }
 
@@ -43,6 +44,6 @@ export async function removeIfEmpty(removing: Set<number>) {
   if (!existing || existing.allApps.some((app) => !removing.has(app.appid))) return;
 
   await existing.Delete().catch((reason: unknown) => {
-    console.warn("Could not delete the Epic Games collection", reason);
+    log.warn("Could not delete the Epic Games collection", reason);
   });
 }

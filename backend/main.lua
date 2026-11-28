@@ -1,3 +1,10 @@
+-- Taken before anything loads, so what the modules add is their FFI
+local builtins = {}
+-- selene: allow(global_usage)
+for name in pairs(_G) do
+  builtins[name] = true
+end
+
 local account = require("epic.account")
 local fs = require("fs")
 local library = require("steam.library")
@@ -5,6 +12,7 @@ local log = require("core.log")
 local millennium = require("millennium")
 local paths = require("core.paths")
 local shell = require("core.shell")
+local utils = require("utils")
 
 -- These only define ffi functions, so nothing else requires them
 require("jobs.start")
@@ -16,8 +24,12 @@ require("steam.playtime")
 require("steam.shortcuts")
 require("steam.sizes")
 
+log.trace_calls(builtins)
+
 local function on_load()
-  log.info("Backend loading on " .. (paths.IS_WINDOWS and "Windows" or "Linux"))
+  local started = utils.time_ms()
+  log.info("---- Backend loading on " .. (paths.IS_WINDOWS and "Windows" or "Linux"))
+  log.info("Millennium " .. tostring(millennium.version()) .. ", " .. _VERSION)
 
   -- Left behind by versions that ran commands through a PowerShell daemon, and pcall'd
   -- because one still running from before a reload holds its lock file
@@ -28,7 +40,7 @@ local function on_load()
   library.load()
 
   millennium.ready()
-  log.info("Backend loaded, waiting for frontend...")
+  log.info("Backend loaded in " .. (utils.time_ms() - started) .. "ms, waiting for frontend...")
 end
 
 local function on_frontend_loaded()

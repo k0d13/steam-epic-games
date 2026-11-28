@@ -1,3 +1,4 @@
+import * as log from "../log";
 export const EPIC_STORE = "https://store.epicgames.com";
 
 export function searchURL(query: string) {
@@ -21,7 +22,7 @@ export function IsEpicURL(url: string) {
 export function open(url: string) {
   const browser = window.MainWindowBrowserManager as { ShowURL(url: string): void } | undefined;
   if (!browser) {
-    console.warn("The main window browser isn't there to open the store in");
+    log.warn("The main window browser isn't there to open the store in");
     return;
   }
   browser.ShowURL(url);

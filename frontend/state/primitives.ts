@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import * as log from "../services/log";
 
 // Steam's render path reads state synchronously and outside React, so it lives in modules
 // built from these: a signal, a value, a cache per key, a store kept across restarts
@@ -156,7 +157,7 @@ export function createCache<V>({
       // while a stale one is asked for again
       const refresh = invalidated.has(key) || (!!held && isStale(key, held));
       void load(key, refresh).catch((reason: unknown) => {
-        console.warn("Cache fetch failed", { key, reason });
+        log.warn("Cache fetch failed", { key, reason });
       });
     },
 
@@ -201,7 +202,7 @@ export function createStore<T>(key: string) {
       const parsed: unknown = raw ? JSON.parse(raw) : {};
       cache = typeof parsed === "object" && parsed !== null ? (parsed as Record<string, T>) : {};
     } catch (e) {
-      console.debug(`Failed to read ${key}`, e);
+      log.info(`Failed to read ${key}`, e);
       cache = {};
     }
 
@@ -218,7 +219,7 @@ export function createStore<T>(key: string) {
     try {
       localStorage.setItem(key, JSON.stringify(cache));
     } catch (e) {
-      console.warn(`Failed to write ${key}`, e);
+      log.warn(`Failed to write ${key}`, e);
     }
   }
 

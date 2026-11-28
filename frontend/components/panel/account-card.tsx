@@ -1,5 +1,6 @@
 import { DialogButton } from "millennium";
 import { useState } from "react";
+import * as log from "../../services/log";
 import { Actions, Busy, Card, Identity } from "../ui/primitives";
 
 // Every state but signed in: connecting, unavailable, signed out
@@ -11,7 +12,7 @@ export function AccountCard({ status }: { status: EpicStatus | undefined }) {
     setRetrying(true);
     backend
       .GetStatus(true)
-      .catch((reason: unknown) => console.warn("GetStatus failed", reason))
+      .catch((reason: unknown) => log.warn("GetStatus failed", reason))
       .finally(() => setRetrying(false));
   }
 

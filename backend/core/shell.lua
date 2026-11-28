@@ -1,5 +1,6 @@
 local datetime = require("datetime")
 local fs = require("fs")
+local log = require("core.log")
 local paths = require("core.paths")
 local utils = require("utils")
 
@@ -87,14 +88,16 @@ end
 ---Run a program and block until it exits
 ---@param exe string
 ---@param args string[]
+---@param label? string For the log, which gets no arguments as legendary auth carries a code
 ---@return string output stdout and stderr
 ---@return integer code -1 if the command could not be run at all
-function shell.run(exe, args)
+function shell.run(exe, args, label)
   local quote = paths.IS_WINDOWS and cmd_quote or shell.sh_quote
   local parts = { quote(exe) }
   for _, arg in ipairs(args) do
     local quoted = quote(arg)
     if not quoted then
+      log.warn("Refused to run " .. (label or fs.filename(exe)) .. " with an unquotable argument")
       return "Refused an argument that can't be quoted: " .. arg, -1
     end
     table.insert(parts, quoted)
@@ -108,8 +111,18 @@ function shell.run(exe, args)
     -- Steam's stdin never closes, so a prompt would block the Lua state for good
     command = command .. " </dev/null"
   end
+  local started = utils.time_ms()
   local output, status = utils.exec(command)
-  return output or "", tonumber(status) or -1
+  output, status = output or "", tonumber(status) or -1
+
+  local elapsed = utils.time_ms() - started
+  local summary = "Ran " .. (label or fs.filename(exe)) .. " in " .. elapsed .. "ms"
+  if status == 0 then
+    log.info(summary)
+  else
+    log.warn(summary .. ", exited " .. status .. ": " .. log.clip(output))
+  end
+  return output, status
 end
 
 local BACKGROUND = paths.DATA .. "/background"
@@ -204,6 +217,7 @@ function shell.start(name, commands)
   end
 
   batches[name] = { dir = dir, count = #commands, started_at = datetime.unix() }
+  log.info("Started " .. name .. " in the background, " .. #commands .. " command(s)")
   return true
 end
 
@@ -228,6 +242,9 @@ function shell.collect(name)
     return nil
   end
   batches[name] = nil
+  if not done then
+    log.warn(name .. " still hadn't finished after " .. MAX_SECONDS .. "s, so counts as failed")
+  end
 
   local results = {}
   for index = 1, batch.count do
@@ -236,6 +253,17 @@ function shell.collect(name)
     local code = fs.is_file(base .. ".exit")
       and tonumber(utils.trim(utils.read_file(base .. ".exit") or ""))
     results[index] = { output = output or "", code = code or -1 }
+    if results[index].code ~= 0 then
+      log.warn(
+        name
+          .. " command "
+          .. index
+          .. " exited "
+          .. results[index].code
+          .. ": "
+          .. log.clip(results[index].output)
+      )
+    end
   end
 
   -- A hung command still holds its files on Windows

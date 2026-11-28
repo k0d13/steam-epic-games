@@ -1,6 +1,7 @@
 import { ELibraryAssetType } from "millennium";
 import * as appIds from "../../state/app-ids";
 import { createStore } from "../../state/primitives";
+import * as log from "../log";
 
 // Art from Epic's catalog metadata, fetched here because Lua has no HTTP client
 // and SetCustomArtworkForApp wants base64 anyway
@@ -52,7 +53,7 @@ export function accountId() {
     // Low 32 bits, via BigInt since a SteamID64 exceeds a double's precision
     return Number(BigInt(steamId) & 0xffffffffn);
   } catch (e) {
-    console.debug("Could not read the current SteamID", e);
+    log.info("Could not read the current SteamID", e);
     return undefined;
   }
 }
@@ -104,7 +105,7 @@ async function applyIcon(appId: number, game: EpicGame) {
     SteamClient.Apps.SetShortcutIcon(appId, path);
     return true;
   } catch (e) {
-    console.debug("Failed to apply an icon", { appName: game.app_name, error: String(e) });
+    log.info("Failed to apply an icon", { appName: game.app_name, error: String(e) });
     return false;
   }
 }
@@ -139,7 +140,7 @@ async function setTitleHidden(appName: string, appId: number, hidden: boolean) {
       blankLogos.remove(appName);
     }
   } catch (e) {
-    console.debug("Failed to change the logo", { appName, hidden, error: String(e) });
+    log.info("Failed to change the logo", { appName, hidden, error: String(e) });
   }
 }
 
@@ -172,7 +173,7 @@ export async function apply(appId: number, game: EpicGame) {
       await SteamClient.Apps.SetCustomArtworkForApp(appId, base64, type, assetType);
       applied++;
     } catch (e) {
-      console.debug("Failed to apply artwork", { appName: game.app_name, assetType, error: e });
+      log.info("Failed to apply artwork", { appName: game.app_name, assetType, error: e });
     }
   }
 

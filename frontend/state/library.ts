@@ -1,3 +1,4 @@
+import * as log from "../services/log";
 import * as appIds from "./app-ids";
 import { createSignal, createStore } from "./primitives";
 
@@ -63,7 +64,7 @@ async function read(request: Promise<Library>, failure: string) {
     dlcs: Object.values(game.dlcs ?? {}),
   }));
   const result: Library = { ...raw, games };
-  if (result.error) console.error(failure, result.error);
+  if (result.error) log.error(failure, result.error);
 
   latest = result;
   reindex(result.games);

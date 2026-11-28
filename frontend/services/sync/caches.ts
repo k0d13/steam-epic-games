@@ -2,6 +2,7 @@ import * as achievements from "../../state/game/achievements";
 import * as info from "../../state/game/info";
 import * as sizes from "../../state/game/sizes";
 import * as preferences from "../../state/preferences";
+import * as log from "../log";
 import { begin, errorMessage, finish, step } from "./operation";
 
 export interface LoadResult {
@@ -36,7 +37,7 @@ export async function loadAll(games: EpicGame[]) {
         if (isRead(app_name, withInfo)) result.loaded++;
         else result.failed++;
       } catch (reason: unknown) {
-        console.warn("Could not load a game's details", { app_name, reason });
+        log.warn("Could not load a game's details", { app_name, reason });
         result.failed++;
       }
       await step(++done);
@@ -53,7 +54,7 @@ export async function clearAll() {
     await Promise.all([info.clear(), achievements.clear(), sizes.clear()]);
     return undefined;
   } catch (reason: unknown) {
-    console.error("Clearing the caches failed", reason);
+    log.error("Clearing the caches failed", reason);
     return errorMessage(reason);
   }
 }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import * as log from "../../services/log";
 import { autoSync, syncedCount } from "../../services/sync/sync";
 import * as library from "../../state/library";
 import { useValue } from "../../state/primitives";
@@ -37,9 +38,9 @@ export function useLibrary(account: string | undefined) {
       // `force` too, as a refresh is for changes legendary's catalog cache would miss
       result = await library.load(refresh, refresh);
     } catch (reason: unknown) {
-      console.warn("GetLibrary failed", reason);
       setError("The plugin's backend didn't respond.");
       setLoading(false);
+      log.warn("GetLibrary failed", reason);
       return undefined;
     }
 

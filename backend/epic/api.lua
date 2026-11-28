@@ -5,6 +5,7 @@ local entitlements = require("epic.entitlements")
 local http = require("http")
 local log = require("core.log")
 local paths = require("core.paths")
+local utils = require("utils")
 
 -- Epic's web services, called as the account legendary is signed in to
 
@@ -76,16 +77,19 @@ function api.request(url, options)
     headers.Authorization = "bearer " .. user.access_token
 
     local err
+    local started = utils.time_ms()
     response, err = http.request(url, {
       method = options.method or "GET",
       data = options.data,
       headers = headers,
       timeout = 10,
     })
+    local elapsed = utils.time_ms() - started
     if not response then
-      log.warn("Could not reach " .. url .. ": " .. tostring(err))
+      log.warn("Could not reach " .. log.url(url) .. " in " .. elapsed .. "ms: " .. tostring(err))
       return nil
     end
+    log.request(url, response.status, elapsed)
 
     -- Revoked or expired early, so it's worth one refresh
     if response.status ~= 401 then
@@ -103,7 +107,7 @@ function api.json(url, options)
   local response = api.request(url, options)
   local decoded = response and response.status == 200 and cache.decode(response.body) or nil
   if response and not decoded then
-    log.warn(url .. " answered " .. response.status)
+    log.warn(log.url(url) .. " answered " .. response.status)
   end
   return decoded
 end

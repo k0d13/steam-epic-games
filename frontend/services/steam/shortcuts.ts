@@ -1,5 +1,6 @@
 import * as appIds from "../../state/app-ids";
 import * as library from "../../state/library";
+import * as log from "../log";
 import * as artwork from "./artwork";
 
 // Real shortcuts get collections, search, Big Picture and playtime for free;
@@ -71,7 +72,7 @@ export async function findOurs() {
     });
   }
 
-  console.debug("Scanned shortcuts", { shortcuts: candidates.length, ours: found.length });
+  log.info("Scanned shortcuts", { shortcuts: candidates.length, ours: found.length });
   return found;
 }
 
@@ -136,7 +137,7 @@ export async function align() {
 export async function create(game: EpicGame) {
   const launch = await backend.GetLaunchCommand(game.app_name);
   if (!launch) {
-    console.debug("No launch command available", { appName: game.app_name });
+    log.info("No launch command available", { appName: game.app_name });
     return undefined;
   }
 
@@ -144,7 +145,7 @@ export async function create(game: EpicGame) {
   const appId = await SteamClient.Apps.AddShortcut(game.title, launch.exe, dir, launch.arguments);
 
   if (typeof appId !== "number" || appId === 0) {
-    console.warn("Steam refused to create a shortcut", { appName: game.app_name, appId });
+    log.warn("Steam refused to create a shortcut", { appName: game.app_name, appId });
     return undefined;
   }
 
@@ -156,7 +157,7 @@ export async function create(game: EpicGame) {
   alignedExes.add(appId);
 
   appIds.setAppId(game.app_name, appId);
-  console.debug("Created a shortcut", { appName: game.app_name, appId, title: game.title });
+  log.info("Created a shortcut", { appName: game.app_name, appId, title: game.title });
 
   return appId;
 }
@@ -175,7 +176,7 @@ export async function removeArtwork(ids: number[]) {
   try {
     return await backend.RemoveArtwork(ids.join(","), String(artwork.accountId() ?? ""));
   } catch (reason: unknown) {
-    console.warn("Could not remove shortcut artwork", reason);
+    log.warn("Could not remove shortcut artwork", reason);
     return 0;
   }
 }

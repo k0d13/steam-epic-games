@@ -92,12 +92,17 @@ end
 ---@return boolean ok
 local function download(target)
   -- Timed out, as a stalled connection would otherwise hold the Lua state forever
+  local started = datetime.unix()
   local result, err = http.download(URL, target, { timeout = 300 })
+  local elapsed = datetime.unix() - started
   if result and result.status == 200 and fs.is_file(target) then
+    log.info("Downloaded legendary in " .. elapsed .. "s")
     return true
   end
 
-  log.warn("Download failed: " .. tostring(err or (result and result.status)))
+  log.warn(
+    "Download failed after " .. elapsed .. "s: " .. tostring(err or (result and result.status))
+  )
   if fs.is_file(target) then
     fs.remove(target)
   end

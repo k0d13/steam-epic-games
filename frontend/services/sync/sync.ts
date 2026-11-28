@@ -2,6 +2,7 @@ import * as appIds from "../../state/app-ids";
 import * as library from "../../state/library";
 import * as preferences from "../../state/preferences";
 import { progress, type SyncResult } from "../../state/sync-progress";
+import * as log from "../log";
 import * as artwork from "../steam/artwork";
 import * as collection from "../steam/collection";
 import * as hidden from "../steam/hidden";
@@ -48,7 +49,7 @@ async function adoptExisting() {
   for (const appId of extras) shortcuts.remove(appId);
   await shortcuts.removeArtwork(extras);
 
-  if (extras.length > 0) console.info("Removed duplicate shortcuts", { count: extras.length });
+  if (extras.length > 0) log.info("Removed duplicate shortcuts", { count: extras.length });
   return extras.length;
 }
 
@@ -102,12 +103,12 @@ export async function sync(games: EpicGame[]) {
     if (prefs.hideDuplicates) hidden.setDuplicatesHidden(games, true);
     if (prefs.hideTitle) await artwork.setTitlesHidden(true);
     const error = prefs.collection ? await collection.addAll(games) : undefined;
-    if (error) console.warn("Couldn't fill the collection", error);
+    if (error) log.warn("Couldn't fill the collection", error);
 
-    console.info("Shortcut sync complete", result);
+    log.info("Shortcut sync complete", result);
   } catch (reason: unknown) {
     // Returned, not thrown, as the panel may not be open to catch it
-    console.error("Shortcut sync failed", reason);
+    log.error("Shortcut sync failed", reason);
     result.error = errorMessage(reason);
   } finally {
     finish(result);
@@ -137,7 +138,7 @@ export async function autoSync(epic: Library) {
   const gone = Object.keys(appIds.getAll()).some((appName) => !owned.has(appName));
   if (synced === games.length && !gone) return;
 
-  console.info("Library changed, syncing", { synced, total: games.length, gone });
+  log.info("Library changed, syncing", { synced, total: games.length, gone });
   await sync(games);
 }
 

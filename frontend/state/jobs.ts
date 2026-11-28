@@ -1,3 +1,4 @@
+import * as log from "../services/log";
 import * as sizes from "./game/sizes";
 import * as library from "./library";
 import * as preferences from "./preferences";
@@ -100,7 +101,7 @@ async function poll() {
     jobs = await fetchJobs();
   } catch (reason: unknown) {
     // One failed call shouldn't leave a dead poller behind mid-download
-    console.warn("GetJobs failed", reason);
+    log.warn("GetJobs failed", reason);
     schedule();
     return;
   }
@@ -113,7 +114,7 @@ async function poll() {
 
     // Before the emit, or the repaint flashes Install between Installing and Play
     await library.loadInstalled().catch((reason: unknown) => {
-      console.warn("Could not re-read the installed games", reason);
+      log.warn("Could not re-read the installed games", reason);
     });
   }
 
@@ -140,10 +141,8 @@ export async function refresh() {
 async function track(appName: string, job: Job | null) {
   if (!job) {
     // The runner may have started anyway, so ask what's actually running
-    console.warn("No job came back from the backend", { appName });
-    await refresh().catch((reason: unknown) =>
-      console.warn("Could not read the jobs back", reason),
-    );
+    log.warn("No job came back from the backend", { appName });
+    await refresh().catch((reason: unknown) => log.warn("Could not read the jobs back", reason));
     return get(appName);
   }
 
@@ -151,7 +150,7 @@ async function track(appName: string, job: Job | null) {
   signal.emit();
   schedule();
 
-  console.info(job.state === "queued" ? `Queued ${job.kind}` : `Started ${job.kind}`, { appName });
+  log.info(job.state === "queued" ? `Queued ${job.kind}` : `Started ${job.kind}`, { appName });
   return job;
 }
 

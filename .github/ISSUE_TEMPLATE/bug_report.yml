@@ -1,0 +1,34 @@
+name: Bug report
+description: Something broken or slow
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: plugin.log
+      description: >
+        In the plugin's panel, Maintenance → Open logs, then drag plugin.log in here.
+        Grab it right after the problem happens, before restarting Steam.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Plugin version
+      placeholder: "0.9.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: OS
+      options: [Windows, Linux]
+    validations:
+      required: true

@@ -77,17 +77,7 @@ function legendary.run(args)
     return "", -1
   end
 
-  local started = utils.time_ms()
-  local output, status = shell.run(binary, args)
-
-  local summary = subcommand(args) .. " in " .. (utils.time_ms() - started) .. "ms"
-  if status == 0 then
-    log.info("Ran " .. summary)
-  else
-    log.warn("Ran " .. summary .. ", exited " .. status)
-  end
-
-  return output, status
+  return shell.run(binary, args, "legendary " .. subcommand(args))
 end
 
 -- When each background batch started, for the log

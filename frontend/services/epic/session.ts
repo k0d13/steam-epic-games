@@ -1,5 +1,6 @@
 import { ChromeDevToolsProtocol as cdp } from "millennium";
 import { poll } from "../../state/primitives";
+import * as log from "../log";
 
 // Keeps legendary signed in exactly when Epic's store in Steam's browser is, over the DevTools
 // protocol as webview scripts aren't injected there; signed in, the tab fetches a code from Epic
@@ -83,10 +84,10 @@ async function capture(tab: Tab) {
 
   if (code) {
     const result = await backend.SignIn(code);
-    if (result.authenticated) console.info("Signed legendary in from the store as", result.account);
-    else console.warn("Signing legendary in from the store failed", result.error);
+    if (result.authenticated) log.info("Signed legendary in from the store as", result.account);
+    else log.warn("Signing legendary in from the store failed", result.error);
   } else {
-    console.warn("Epic's redirect page had no code, though the store said signed in");
+    log.warn("Epic's redirect page had no code, though the store said signed in");
   }
 
   const back = tab.returnTo ?? FALLBACK_RETURN;
@@ -111,7 +112,7 @@ async function follow(tab: Tab, url: string) {
   if (loggedIn === "false") {
     tab.tried = false;
     if (status.authenticated) {
-      console.info("The store is signed out, so signing legendary out");
+      log.info("The store is signed out, so signing legendary out");
       await backend.SignOut();
     }
     return;
@@ -120,7 +121,7 @@ async function follow(tab: Tab, url: string) {
   if (status.authenticated || tab.tried) return;
   tab.tried = true;
   tab.returnTo = url;
-  console.info("The store is signed in, fetching a code for legendary");
+  log.info("The store is signed in, fetching a code for legendary");
   await navigate(tab.sessionId, REDIRECT_URL);
 }
 
@@ -139,7 +140,7 @@ async function visit(targetId: string, url: URL) {
     else await follow(tab, url.href);
   } catch (e) {
     // A session dies with its page; attach afresh next time
-    console.warn("Couldn't follow an Epic tab", url.href, e);
+    log.warn("Couldn't follow an Epic tab", url.href, e);
     tabs.delete(targetId);
   }
 }
@@ -172,7 +173,7 @@ async function scan() {
       void detach(sessionId);
     }
   } catch (e) {
-    console.warn("Couldn't list Steam's browser tabs", e);
+    log.warn("Couldn't list Steam's browser tabs", e);
   } finally {
     busy = false;
   }

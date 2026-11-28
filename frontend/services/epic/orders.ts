@@ -1,6 +1,7 @@
 import { ChromeDevToolsProtocol as cdp } from "millennium";
 import * as appIds from "../../state/app-ids";
 import * as library from "../../state/library";
+import * as log from "../log";
 import { notify } from "../steam/notifications";
 import { autoSync } from "../sync/sync";
 import { isEpicTab } from "./session";
@@ -93,7 +94,7 @@ export function watch() {
   };
 
   const possibleOrder = (reason: string) => {
-    console.info("Possible Epic order", reason);
+    log.info("Possible Epic order", reason);
 
     // A burst of signals is one order: announced once, refreshed after the last
     if (timers.size === 0) {
@@ -109,12 +110,12 @@ export function watch() {
           if (!found) {
             later(RETRY_AFTER_MS, () => {
               void look(true).catch((reason: unknown) =>
-                console.warn("Retry after an order failed", reason),
+                log.warn("Retry after an order failed", reason),
               );
             });
           }
         })
-        .catch((reason: unknown) => console.warn("Refresh after an order failed", reason));
+        .catch((reason: unknown) => log.warn("Refresh after an order failed", reason));
     });
   };
 

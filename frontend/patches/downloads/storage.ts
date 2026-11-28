@@ -1,4 +1,5 @@
 import { afterPatch } from "millennium";
+import * as log from "../../services/log";
 import { getLastPlayed } from "../../services/steam/playtime";
 import * as library from "../../state/library";
 
@@ -32,7 +33,7 @@ export function refresh() {
   if (typeof store?.OnInstallFolderChanges !== "function") return;
 
   store.OnInstallFolderChanges().catch((reason: unknown) => {
-    console.warn("Could not refresh Steam's install folders", reason);
+    log.warn("Could not refresh Steam's install folders", reason);
   });
 }
 

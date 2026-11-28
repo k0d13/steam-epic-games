@@ -1,4 +1,5 @@
 import { callOriginal, replacePatch } from "millennium";
+import * as log from "../../services/log";
 import * as achievements from "../../state/game/achievements";
 import * as friendAchievements from "../../state/game/friend-achievements";
 import * as library from "../../state/library";
@@ -131,7 +132,7 @@ function takeOver(store: ActivityStore, activity: Activity, appId: number) {
 export function register() {
   const global = globalThis.appActivityStore;
   if (!global) {
-    console.warn("Could not find the activity store, an Epic game's feed stays empty");
+    log.warn("Could not find the activity store, an Epic game's feed stays empty");
     return () => {};
   }
 

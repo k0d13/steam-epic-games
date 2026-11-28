@@ -1,4 +1,5 @@
 import { callOriginal, findModuleExport, replacePatch } from "millennium";
+import * as log from "../../services/log";
 import * as jobs from "../../state/jobs";
 
 // The client only opens its install wizard for real appids, but it's drawn in JS from
@@ -44,7 +45,7 @@ type InstallRequest = ReturnType<typeof createRequest>;
 const store = findModuleExport((value) => typeof value?.GetInstallManager === "function") as
   | { m_InstallManager: InstallRequest | null }
   | undefined;
-if (!store) console.warn("Steam's install wizard store wasn't found, so Epic games can't install");
+if (!store) log.warn("Steam's install wizard store wasn't found, so Epic games can't install");
 
 // The game the wizard is currently open for, if it's one of ours
 let pending: { appName: string; folderName?: string; request: InstallRequest } | undefined;
@@ -82,7 +83,7 @@ export async function open(appId: number, appName: string, folderName?: string) 
 
   const chosen = folders.find((folder) => folder.bIsDefaultFolder) ?? folders[0];
   if (!chosen) {
-    console.warn("Steam reported no install folders");
+    log.warn("Steam reported no install folders");
     return;
   }
 
@@ -123,7 +124,7 @@ export function register() {
         try {
           SteamClient.Apps.CreateDesktopShortcutForApp(request.currentAppID);
         } catch (reason: unknown) {
-          console.warn("Could not create the desktop shortcut", reason);
+          log.warn("Could not create the desktop shortcut", reason);
         }
       }
 

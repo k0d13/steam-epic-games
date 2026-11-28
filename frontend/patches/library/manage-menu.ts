@@ -1,5 +1,6 @@
 import { findModuleExport, MenuItem } from "millennium";
 import { Children, cloneElement, createElement, type ReactElement, type ReactNode } from "react";
+import * as log from "../../services/log";
 import { mainPopup } from "../../services/steam/popups";
 import * as jobs from "../../state/jobs";
 import * as library from "../../state/library";
@@ -19,7 +20,7 @@ const showUninstallDialog = findModuleExport(
     ) => void)
   | undefined;
 if (!showUninstallDialog) {
-  console.warn("Steam's uninstall dialog wasn't found, so Manage has no Uninstall");
+  log.warn("Steam's uninstall dialog wasn't found, so Manage has no Uninstall");
 }
 
 export function ManageSubmenu(menu: ReactElement | undefined, apps: { appid: number }[]) {

@@ -2,6 +2,7 @@ import { sleep } from "millennium";
 import * as appIds from "../../state/app-ids";
 import * as library from "../../state/library";
 import { progress } from "../../state/sync-progress";
+import * as log from "../log";
 import * as artwork from "../steam/artwork";
 import * as collection from "../steam/collection";
 import * as shortcuts from "../steam/shortcuts";
@@ -48,10 +49,10 @@ export async function cleanUp() {
       Promise.race([collection.removeIfEmpty(ids), timeout]),
     ]);
 
-    console.info("Cleaned up the Steam library", { removed, artworkRemoved });
+    log.info("Cleaned up the Steam library", { removed, artworkRemoved });
     return { removed };
   } catch (reason: unknown) {
-    console.error("Clean up failed", reason);
+    log.error("Clean up failed", reason);
     return { removed: 0, error: errorMessage(reason) };
   } finally {
     finish();

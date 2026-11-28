@@ -1,3 +1,4 @@
+import * as log from "../services/log";
 import { createValue, poll } from "./primitives";
 
 // Sign in and out happen on Epic's store in Steam's browser, out of the frontend's
@@ -43,7 +44,7 @@ export function watch(onChange: (status: EpicStatus) => void) {
     try {
       next = await backend.GetStatus(false);
     } catch (reason: unknown) {
-      console.warn("GetStatus failed", reason);
+      log.warn("GetStatus failed", reason);
       return;
     }
 

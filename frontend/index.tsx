@@ -17,6 +17,7 @@ import * as freeGames from "./services/epic/free-games";
 import * as orders from "./services/epic/orders";
 import * as epicSession from "./services/epic/session";
 import * as verification from "./services/epic/verification";
+import * as log from "./services/log";
 import * as artwork from "./services/steam/artwork";
 import { notify } from "./services/steam/notifications";
 import { onGameStopped, onSessionEnded } from "./services/steam/playtime";
@@ -87,7 +88,7 @@ function registerPatches() {
     try {
       unpatches.push(register());
     } catch (e) {
-      console.error(`Could not register the ${name} patch`, e);
+      log.error(`Could not register the ${name} patch`, e);
     }
   }
 
@@ -184,6 +185,8 @@ async function load() {
 }
 
 export default definePlugin(async () => {
+  // First, so every backend call after it is timed
+  log.instrument();
   // Before the library loads, so overviews built meanwhile are patched
   const unpatch = registerPatches();
   const unsubscribes = connect();
@@ -196,7 +199,7 @@ export default definePlugin(async () => {
   });
 
   void load();
-  console.info("Plugin loaded");
+  log.info("Plugin loaded");
 
   return {
     title: "Epic Games",

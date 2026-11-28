@@ -1,5 +1,6 @@
 import { Dropdown } from "millennium";
 import { useEffect, useState } from "react";
+import * as log from "../../services/log";
 import { type Message, Row } from "../ui/primitives";
 
 // The Proton every Epic game runs through, hidden where the backend has none to offer
@@ -17,7 +18,7 @@ export function ProtonRow({
       .GetProton()
       .then(setChoice)
       .catch((reason: unknown) => {
-        console.warn("GetProton failed", reason);
+        log.warn("GetProton failed", reason);
         setMessage({ text: "Couldn't read the Proton builds.", error: true });
       });
   }, [setMessage]);
@@ -36,7 +37,7 @@ export function ProtonRow({
     // Shown straight away, and put back if the backend didn't take it
     setChoice({ ...previous, selected: path || null });
     const failed = (reason?: unknown) => {
-      if (reason) console.warn("SetProton failed", reason);
+      if (reason) log.warn("SetProton failed", reason);
       setChoice(previous);
       setMessage({ text: "Couldn't change the Proton build.", error: true });
     };

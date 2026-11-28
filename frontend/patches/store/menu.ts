@@ -8,6 +8,7 @@ import {
   type RefObject,
 } from "react";
 import { EPIC_STORE, open } from "../../services/epic/store";
+import * as log from "../../services/log";
 
 // Splits the Store menu into Steam Store and Epic Games Store submenus; backend/patches.lua
 // hands each supernav menu to `SupernavMenu` as Steam creates it
@@ -53,7 +54,7 @@ const MenuGroup = findModuleExport((value) => {
   const source = typeof value === "function" ? String(value) : "";
   return source.length < 200 && /\{\.\.\.[\w$]+,bInGamepadUI:/.test(source);
 }) as ComponentType<MenuGroupProps & { onClick?: () => void }> | undefined;
-if (!MenuGroup) console.warn("Steam's submenu component wasn't found, so Store isn't split");
+if (!MenuGroup) log.warn("Steam's submenu component wasn't found, so Store isn't split");
 
 export function SupernavMenu(
   menu: ReactElement<MenuProps>,

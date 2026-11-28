@@ -1,4 +1,5 @@
 import { type AppDetails, callOriginal, findModuleExport, replacePatch } from "millennium";
+import * as log from "../../services/log";
 import { notify } from "../../services/steam/notifications";
 import { isRunning } from "../../services/steam/playtime";
 import { mainPopup } from "../../services/steam/popups";
@@ -36,7 +37,7 @@ function findDialog(logged: string) {
   const dialog = findModuleExport(
     (value) => typeof value === "function" && String(value).includes(logged),
   ) as CloudDialog | undefined;
-  if (!dialog) console.warn(`Steam's dialog that logs "${logged}" wasn't found`);
+  if (!dialog) log.warn(`Steam's dialog that logs "${logged}" wasn't found`);
   return dialog;
 }
 
