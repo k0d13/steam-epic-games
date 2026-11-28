@@ -5,6 +5,7 @@ export interface Preferences {
   autoSync: boolean;
   collection: boolean;
   hideDuplicates: boolean;
+  hideTitle: boolean;
   // Off leaves non-Steam games' info to Steam and to other plugins
   gameInfo: boolean;
   freeGamesNotice: boolean;
@@ -15,6 +16,7 @@ const DEFAULTS: Preferences = {
   autoSync: true,
   collection: false,
   hideDuplicates: false,
+  hideTitle: false,
   gameInfo: false,
   freeGamesNotice: true,
   installDlc: true,

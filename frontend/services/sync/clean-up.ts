@@ -39,6 +39,7 @@ export async function cleanUp() {
     // Before anything that waits, so the shortcuts being gone is never forgotten
     appIds.clear();
     artwork.forgetAll();
+    artwork.forgetBlankLogos();
     library.reindexAppIds();
 
     const timeout = sleep(TIDY_TIMEOUT_MS);

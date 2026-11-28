@@ -1,4 +1,5 @@
 import { ELibraryAssetType } from "millennium";
+import * as appIds from "../../state/app-ids";
 import { createStore } from "../../state/primitives";
 
 // Art from Epic's catalog metadata, fetched here because Lua has no HTTP client
@@ -107,6 +108,49 @@ async function applyIcon(appId: number, game: EpicGame) {
     return false;
   }
 }
+
+// A 1×1 transparent PNG, so Steam draws an empty logo instead of the title as text
+const BLANK_LOGO =
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNgYGBgAAAABQABeqhXUAAAAABJRU5ErkJggg==";
+
+// Games wearing our blank logo, so turning it off never clears one the user set
+const blankLogos = createStore<true>("epic-games:blank-logos:v1");
+
+// Steam keeps a jpg bit per asset type, then the png bits after Header's
+function hasCustomLogo(appId: number) {
+  const overview = appStore.GetAppOverviewByAppID(appId) as { custom_images_found?: number };
+  const found = overview?.custom_images_found ?? 0;
+  const { Logo, Header } = ELibraryAssetType;
+  return (found & ((1 << Logo) | (1 << (Logo + Header + 1)))) !== 0;
+}
+
+async function setTitleHidden(appName: string, appId: number, hidden: boolean) {
+  try {
+    if (hidden && !hasCustomLogo(appId)) {
+      await SteamClient.Apps.SetCustomArtworkForApp(
+        appId,
+        BLANK_LOGO,
+        "png",
+        ELibraryAssetType.Logo,
+      );
+      blankLogos.set(appName, true);
+    } else if (!hidden && blankLogos.get(appName)) {
+      await SteamClient.Apps.ClearCustomArtworkForApp(appId, ELibraryAssetType.Logo);
+      blankLogos.remove(appName);
+    }
+  } catch (e) {
+    console.debug("Failed to change the logo", { appName, hidden, error: String(e) });
+  }
+}
+
+export async function setTitlesHidden(hidden: boolean) {
+  for (const [appName, appId] of Object.entries(appIds.getAll())) {
+    await setTitleHidden(appName, appId, hidden);
+  }
+}
+
+// Their files go with the shortcuts, so there's nothing left to take back
+export const forgetBlankLogos = blankLogos.clear;
 
 // Returns how many images landed; failures are per asset
 export async function apply(appId: number, game: EpicGame) {

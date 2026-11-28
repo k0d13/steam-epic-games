@@ -100,6 +100,7 @@ export async function sync(games: EpicGame[]) {
 
     const prefs = preferences.get();
     if (prefs.hideDuplicates) hidden.setDuplicatesHidden(games, true);
+    if (prefs.hideTitle) await artwork.setTitlesHidden(true);
     const error = prefs.collection ? await collection.addAll(games) : undefined;
     if (error) console.warn("Couldn't fill the collection", error);
 
@@ -144,6 +145,12 @@ export async function autoSync(epic: Library) {
 export function setHideDuplicates(games: EpicGame[], value: boolean) {
   preferences.set("hideDuplicates", value);
   hidden.setDuplicatesHidden(games, value);
+}
+
+// Turning it off brings the title back, but keeps any logo the user set
+export function setHideTitle(value: boolean) {
+  preferences.set("hideTitle", value);
+  void artwork.setTitlesHidden(value);
 }
 
 // Turning it off deletes the collection unless the user added games of their own;

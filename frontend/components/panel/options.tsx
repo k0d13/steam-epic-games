@@ -2,7 +2,7 @@ import { Toggle } from "millennium";
 import { useMemo } from "react";
 import { COLLECTION_NAME } from "../../services/steam/collection";
 import { duplicateCount } from "../../services/steam/hidden";
-import { setCollection, setHideDuplicates } from "../../services/sync/sync";
+import { setCollection, setHideDuplicates, setHideTitle } from "../../services/sync/sync";
 import * as preferences from "../../state/preferences";
 import { useValue } from "../../state/primitives";
 import { progress } from "../../state/sync-progress";
@@ -49,6 +49,9 @@ export function Options({
             disabled={active}
             onChange={(value) => setHideDuplicates(games, value)}
           />
+        </Row>
+        <Row title="Hide banner titles" detail="Epic's banners mostly show the name already">
+          <Toggle value={prefs.hideTitle} disabled={active} onChange={setHideTitle} />
         </Row>
         <Row
           title="Show game info"
