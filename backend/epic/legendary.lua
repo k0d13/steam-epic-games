@@ -18,15 +18,14 @@ local binary_path = nil
 ---the game's exe
 ---@return string|nil path
 ---@return string? error
----@return boolean? downloading
 function legendary.get_binary()
   if binary_path and fs.is_file(binary_path) then
     return binary_path
   end
 
-  local path, err, downloading = vendor.ensure()
+  local path, err = vendor.ensure()
   binary_path = path
-  return path, err, downloading
+  return path, err
 end
 
 ---App names end up in paths, config sections and command lines
@@ -101,11 +100,10 @@ local started_at = {}
 ---@param commands string[][] Unquoted
 ---@return boolean started False while one by this name runs, or without a binary
 ---@return string? error
----@return boolean? downloading
 function legendary.start(name, commands)
-  local binary, err, downloading = legendary.get_binary()
+  local binary, err = legendary.get_binary()
   if not binary then
-    return false, err, downloading
+    return false, err
   end
 
   local batch = {}

@@ -47,7 +47,7 @@ export function watch(onChange: (status: EpicStatus) => void) {
       return;
     }
 
-    // Still downloading legendary or asking it, which reads as connecting until it answers
+    // Still asking legendary, which reads as connecting until it answers
     if (next.pending) return;
 
     const previous = status.get();

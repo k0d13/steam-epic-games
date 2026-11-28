@@ -17,7 +17,7 @@ local account = {}
 ---@field account string|nil Display name
 ---@field login_url string
 ---@field error string|nil
----@field pending boolean|nil Not known yet, as legendary is downloading or being asked
+---@field pending boolean|nil Not known yet, as legendary is being asked
 
 -- The last answer, as reading it costs a run of legendary and every panel render checks it
 ---@type EpicStatus|nil
@@ -110,8 +110,8 @@ function account.status(refresh)
     vendor.retry()
   end
 
-  local started, err, downloading = legendary.start(STATUS, { ONLINE, OFFLINE })
-  if started or downloading then
+  local started, err = legendary.start(STATUS, { ONLINE, OFFLINE })
+  if started then
     return status or pending(err)
   end
 

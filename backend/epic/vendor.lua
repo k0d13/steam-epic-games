@@ -1,9 +1,9 @@
 local datetime = require("datetime")
 local fs = require("fs")
+local http = require("http")
 local log = require("core.log")
 local paths = require("core.paths")
 local shell = require("core.shell")
-local utils = require("utils")
 
 -- legendary, pinned by tag and SHA-256 so a compromised release can't swap the exe
 -- (GPL-3.0, fetched unmodified and never redistributed by us)
@@ -28,6 +28,11 @@ local URL = "https://github.com/legendary-gl/legendary/releases/download/"
 local DIR = paths.DATA .. "/vendor"
 local PATH = DIR .. (paths.IS_WINDOWS and "/legendary.exe" or "/legendary")
 
+-- certutil exits with 0x80070020, and attempts land about a second apart as ping waits
+-- that long between its two
+local SHARING_VIOLATION = 2147942432
+local LOCKED_ATTEMPTS = 10
+
 ---Lowercase SHA-256 via certutil, which ships with Windows, or coreutils' sha256sum
 ---@param path string
 ---@return string|nil
@@ -42,7 +47,15 @@ local function digest(path)
     return hash and #hash == 64 and hash:lower() or nil
   end
 
-  local output, code = shell.run("certutil", { "-hashfile", shell.native_path(path), "SHA256" })
+  -- A virus scan holds a fresh exe for a moment, failing certutil with a sharing violation
+  local output, code
+  for attempt = 1, LOCKED_ATTEMPTS do
+    output, code = shell.run("certutil", { "-hashfile", shell.native_path(path), "SHA256" })
+    if code ~= SHARING_VIOLATION or attempt == LOCKED_ATTEMPTS then
+      break
+    end
+    shell.run("ping", { "-n", "2", "127.0.0.1" })
+  end
   if code ~= 0 then
     log.warn("certutil could not hash " .. path .. ", exited " .. code)
     return nil
@@ -60,71 +73,10 @@ local function digest(path)
   return nil
 end
 
-local DOWNLOAD = "legendary-download"
-local DOWNLOADING = "Downloading legendary"
-
 -- A failed download isn't retried on every status poll
 local RETRY_SECONDS = 60
 local failed_at = 0
 local failure
-
--- Timed out, as a stalled connection would otherwise hold the download forever, and each
--- fallback skips itself if the one before produced the file
-local function download_commands(target)
-  local curl = {
-    exe = paths.IS_WINDOWS and "curl.exe" or "curl",
-    args = {
-      "-fsSL",
-      "--connect-timeout",
-      "15",
-      "--max-time",
-      "300",
-      "--retry",
-      "2",
-      "-o",
-      target,
-      URL,
-    },
-  }
-
-  if not paths.IS_WINDOWS then
-    return {
-      curl,
-      {
-        exe = "sh",
-        args = {
-          "-c",
-          "[ -f "
-            .. shell.sh_quote(target)
-            .. " ] || wget -q -T 15 -O "
-            .. shell.sh_quote(target)
-            .. " "
-            .. URL,
-        },
-      },
-    }
-  end
-
-  return {
-    curl,
-    {
-      exe = "powershell",
-      args = {
-        "-NoProfile",
-        "-ExecutionPolicy",
-        "Bypass",
-        "-Command",
-        "if (!(Test-Path -LiteralPath "
-          .. shell.ps_quote(target)
-          .. ")) { $ProgressPreference='SilentlyContinue'; Invoke-WebRequest -UseBasicParsing -TimeoutSec 300 -Uri "
-          .. shell.ps_quote(URL)
-          .. " -OutFile "
-          .. shell.ps_quote(target)
-          .. " }",
-      },
-    },
-  }
-end
 
 ---@param message string
 ---@return nil
@@ -135,15 +87,53 @@ local function fail(message)
   return nil, message
 end
 
----@param partial string
----@param results { output: string, code: integer }[]
+---Millennium's own libcurl, as Steam's PATH may have no curl or wget, like on NixOS
+---@param target string
+---@return boolean ok
+local function download(target)
+  -- Timed out, as a stalled connection would otherwise hold the Lua state forever
+  local result, err = http.download(URL, target, { timeout = 300 })
+  if result and result.status == 200 and fs.is_file(target) then
+    return true
+  end
+
+  log.warn("Download failed: " .. tostring(err or (result and result.status)))
+  if fs.is_file(target) then
+    fs.remove(target)
+  end
+  return false
+end
+
+---For a retry the user asked for, which shouldn't wait out RETRY_SECONDS
+function vendor.retry()
+  failure = nil
+end
+
+---Downloaded once per version, holding the Lua state until it lands
 ---@return string|nil path
 ---@return string? error
-local function finish(partial, results)
-  if not fs.is_file(partial) then
-    for _, result in ipairs(results) do
-      log.warn("Download step exited " .. result.code .. ": " .. utils.trim(result.output))
+function vendor.ensure()
+  if fs.is_file(PATH) then
+    if digest(PATH) == SHA256 then
+      return PATH
     end
+    log.warn("Vendored legendary does not match the pin, refetching")
+    fs.remove(PATH)
+  end
+
+  if failure and datetime.unix() - failed_at < RETRY_SECONDS then
+    return nil, failure
+  end
+
+  -- A temporary name, so an interrupted download never passes for the binary
+  local partial = PATH .. ".part"
+  fs.create_directories(DIR)
+  if fs.is_file(partial) then
+    fs.remove(partial)
+  end
+
+  log.info("Fetching legendary " .. VERSION .. " from " .. URL)
+  if not download(partial) then
     return fail("Could not download legendary. Check your connection and try again.")
   end
 
@@ -163,55 +153,9 @@ local function finish(partial, results)
     return fail("Could not move the downloaded legendary into " .. PATH)
   end
 
+  failure = nil
   log.info("Vendored legendary " .. VERSION .. " to " .. PATH)
   return PATH
-end
-
----For a retry the user asked for, which shouldn't wait out RETRY_SECONDS
-function vendor.retry()
-  failure = nil
-end
-
----Downloaded once per version, in the background as nothing may hold the Lua state that long
----@return string|nil path
----@return string? error
----@return boolean? downloading True while the download runs, when error says so
-function vendor.ensure()
-  -- A temporary name, so an interrupted download never passes for the binary
-  local partial = PATH .. ".part"
-
-  local results = shell.collect(DOWNLOAD)
-  if results then
-    return finish(partial, results)
-  end
-  if shell.is_running(DOWNLOAD) then
-    return nil, DOWNLOADING, true
-  end
-
-  if fs.is_file(PATH) then
-    if digest(PATH) == SHA256 then
-      return PATH
-    end
-    log.warn("Vendored legendary does not match the pin, refetching")
-    fs.remove(PATH)
-  end
-
-  if failure and datetime.unix() - failed_at < RETRY_SECONDS then
-    return nil, failure
-  end
-
-  fs.create_directories(DIR)
-  if fs.is_file(partial) then
-    fs.remove(partial)
-  end
-
-  log.info("Fetching legendary " .. VERSION .. " from " .. URL)
-  local started, err = shell.start(DOWNLOAD, download_commands(shell.native_path(partial)))
-  if not started then
-    return fail("Could not start downloading legendary: " .. tostring(err))
-  end
-  failure = nil
-  return nil, DOWNLOADING, true
 end
 
 return vendor
