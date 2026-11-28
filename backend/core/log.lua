@@ -139,6 +139,7 @@ local function traced(name, fn)
     local started = utils.time_ms()
     -- One return value, as FFI calls only ever have the one
     local ok, result = xpcall(function()
+      ---@diagnostic disable-next-line: deprecated
       return fn(unpack(args, 1, count))
     end, traceback)
     local elapsed = utils.time_ms() - started
