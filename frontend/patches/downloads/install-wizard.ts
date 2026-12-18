@@ -1,4 +1,4 @@
-import { callOriginal, findModuleExport, replacePatch } from "millennium";
+import { callOriginal, replacePatch } from "millennium";
 import * as log from "../../services/log";
 import * as jobs from "../../state/jobs";
 
@@ -42,9 +42,8 @@ function createRequest(appId: number, size: number, folder: InstallFolder) {
 
 type InstallRequest = ReturnType<typeof createRequest>;
 
-const store = findModuleExport((value) => typeof value?.GetInstallManager === "function") as
-  | { m_InstallManager: InstallRequest | null }
-  | undefined;
+// Put on window by backend/patches.lua, as Steam doesn't export it
+const store = window.gameActionsStore;
 if (!store) log.warn("Steam's install wizard store wasn't found, so Epic games can't install");
 
 // The game the wizard is currently open for, if it's one of ours

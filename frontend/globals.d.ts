@@ -99,6 +99,11 @@ declare global {
   // oxlint-disable-next-line no-var
   var installFolderStore: { OnInstallFolderChanges(): Promise<void> } | undefined;
 
+  // Behind the install wizard, which draws whatever it holds; backend/patches.lua puts it on
+  // window, as nothing else of Steam's reaches it
+  // oxlint-disable-next-line no-var
+  var gameActionsStore: { m_InstallManager: unknown } | undefined;
+
   // One EAppUpdateProgress stage
   interface UpdateProgress {
     bytes_in_progress: number;
