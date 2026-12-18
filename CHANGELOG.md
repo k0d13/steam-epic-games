@@ -1,5 +1,14 @@
 # epic-games
 
+## 0.9.1
+
+### Patch Changes
+
+- 9d2783d: Log every backend call with its timing, flag the slow ones that stall Millennium, and send the frontend's logs to plugin.log too, with an Open logs button to find it
+- 8f97c7f: Add an option to hide the title Steam draws over Epic games' banners, leaving logos you set yourself alone
+- c5c697b: Download legendary through Millennium instead of curl or wget, fixing the download on systems where Steam can't see either, such as NixOS
+- 5533996: Fix the plugin on Steam's new Rolldown UI build, where every patch missed Steam's renamed chunks, and find the install wizard again
+
 ## 0.9.0
 
 ### Minor Changes
