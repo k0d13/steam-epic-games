@@ -17,7 +17,7 @@ jobs:
         uses: actions/checkout@v7.0.1
 
       - name: Setup toolchain
-        uses: ./.github/actions/toolchain
+        uses: $/.github/actions/toolchain
 
       - name: Build plugin
         run: mise run build
@@ -39,7 +39,7 @@ jobs:
         uses: actions/checkout@v7.0.1
 
       - name: Setup toolchain
-        uses: ./.github/actions/toolchain
+        uses: $/.github/actions/toolchain
 
       - name: Type check the frontend, webview and backend
         run: mise run check:types
@@ -52,7 +52,7 @@ jobs:
         uses: actions/checkout@v7.0.1
 
       - name: Setup toolchain
-        uses: ./.github/actions/toolchain
+        uses: $/.github/actions/toolchain
 
       - name: Lint the frontend and backend
         run: mise run check:lint
