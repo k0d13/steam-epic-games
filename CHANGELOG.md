@@ -1,5 +1,11 @@
 # epic-games
 
+## 0.9.2
+
+### Patch Changes
+
+- 7e94077: Run legendary on a Python downloaded alongside it on Linux on systems where Steam can't see one
+
 ## 0.9.1
 
 ### Patch Changes
